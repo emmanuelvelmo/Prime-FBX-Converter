@@ -1,7 +1,7 @@
-Search folder: C:/Users/-/Desktop/Metroid Prime
+Search folder: C:/Users/%USERNAME%/Desktop/MP/Games
+Textures folder: "TXTR"
 
-Models folder: C:/Users/-/Desktop/MP/CMDL
-Textures folder: C:/Users/-/Desktop/MP/TXTR
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL
 
 Name: Berserker Lord
 3370dd1b7dd55fa5.CMDL
@@ -278,8 +278,7 @@ Name: 635ce7b3e03af992
 635ce7b3e03af992.CMDL
 a91170ddb2e74729.CINF
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines
+Models folder: C:/Users/%USERNAME%/Desktop/MP/MREA/Phazon Mines
 
 Name: Central Dynamo
 fea372e2.MREA
@@ -407,8 +406,7 @@ Name: Ventilation Shaft
 Name: Waste Disposal
 27a391b7.MREA
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines
 
 Name: 4cd911f2
 4cd911f2.CMDL
@@ -490,8 +488,7 @@ f871a8b9.CMDL
 Name: Metal Crate - 9670888b
 9670888b.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Central Dynamo
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Central Dynamo
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Central Dynamo
 
 Name: 0e8722ef
 0e8722ef.CMDL
@@ -502,8 +499,7 @@ Name: 1e4d6e5f
 Name: 2ae19225
 2ae19225.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Elite Control
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Elite Control
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Elite Control
 
 Name: ebd2cd3d
 ebd2cd3d.CMDL
@@ -517,8 +513,7 @@ Name: 53ad25b2
 53ad25b2.CMDL
 73ce13ae.ANCS
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Elite Quarters
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Elite Quarters
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Elite Quarters
 
 Name: Platform - Elite Quarters
 44d49502.CMDL
@@ -534,15 +529,13 @@ Name: Omega Pirate
 6edc0373.CMDL
 e16d78f1.ANCS
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Elite Quarters Access
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Elite Quarters Access
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Elite Quarters Access
 
 Name: 2b2e89ec
 2b2e89ec.CMDL
 91bb0cb3.ANCS
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Elite Research
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Elite Research
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Elite Research
 
 Name: Phazon Elite
 87bfc431.CMDL
@@ -569,8 +562,7 @@ Name: 369989e2
 Name: 8980c789
 8980c789.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Main Quarry
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Main Quarry
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Main Quarry
 
 Name: Crane
 1d9c781e.CMDL
@@ -578,15 +570,13 @@ Name: Crane
 Name: 4cb54f20
 4cb54f20.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Map Station Mines
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Map Station Mines
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Map Station Mines
 
 Name: Map Station Hologram
 6e8b5524.CMDL
 88a40927.ANCS
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Metroid Quarantine A
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Metroid Quarantine A
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Metroid Quarantine A
 
 Name: da9220f8
 da9220f8.CMDL
@@ -615,8 +605,7 @@ Name: 6c0c7913
 Name: e54fa432
 e54fa432.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Metroid Quarantine B
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Metroid Quarantine B
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Metroid Quarantine B
 
 Name: 4a0762ed
 4a0762ed.CMDL
@@ -630,8 +619,7 @@ Name: 09837e11
 Name: 74baa85c
 74baa85c.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Mine Security Station
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Mine Security Station
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Mine Security Station
 
 Name: 7f782a68
 7f782a68.CMDL
@@ -639,8 +627,7 @@ Name: 7f782a68
 Name: 1b02e314
 1b02e314.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Ore Processing
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Ore Processing
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Ore Processing
 
 Name: 90fad69c
 90fad69c.CMDL
@@ -660,14 +647,12 @@ Name: 7a5ebe4e
 Name: 50c3e3af
 50c3e3af.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Phazon Mining Tunnel
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Phazon Mining Tunnel
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Phazon Mining Tunnel
 
 Name: 9b6c54bc
 9b6c54bc.CMDL
 
-Models folder: C:/Users/-/Desktop/MP/MREA/Phazon Mines/CMDL/Ventilation Shaft
-Textures folder: C:/Users/-/Desktop/MP/TXTR/Phazon Mines/CMDL/Ventilation Shaft
+Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Ventilation Shaft
 
 Name: 7be90df2
 7be90df2.CMDL
