@@ -98,7 +98,7 @@ Name: Despair-Class Turret
 8b6da9f9ae08be49.CMDL
 52ad49c05627ed80.CINF
 
-Name: Despair-Class Turret #2
+Name: Despair-Class Turret (2)
 dc8eaacc4834f359.CMDL
 09206da1d555c775.CINF
 edd4974c76f0c6e6.CMDL
@@ -191,7 +191,7 @@ d3203d7bbc6dcc3a.CMDL
 Name: Storage unit
 da0b37b68e5a85f5.CMDL
 
-Name: Storage unit #2
+Name: Storage unit (2)
 5ba8cee3f3433041.CMDL
 
 Name: Heavy Phazon Canister
@@ -200,7 +200,7 @@ Name: Heavy Phazon Canister
 Name: Galactic Federation Crate
 ebd4dead783c8f49.CMDL
 
-Name: Galactic Federation Crate #2
+Name: Galactic Federation Crate (2)
 e281f4bb24e8bbf2.CMDL
 
 Name: Small Energy
@@ -425,10 +425,10 @@ Name: Phazon Nutrient Vat
 a2b4f8b2.CMDL
 e2366fbc.ANCS
 
-Name: Cryosleep Tank #2
+Name: Cryosleep Tank (2)
 2d59e799.CMDL
 
-Name: Transport - Phazon Mines
+Name: Transport (Phazon Mines)
 c0a4df30.CMDL
 
 Name: Transport
@@ -476,16 +476,16 @@ d1e045b0.CMDL
 Name: Computer Screen
 026d43f5.CMDL
 
-Name: Metal Crate - a806c893
+Name: Metal Crate (a806c893)
 a806c893.CMDL
 
-Name: Metal Crate - 2a1651cd
+Name: Metal Crate (2a1651cd)
 2a1651cd.CMDL
 
-Name: Metal Crate - f871a8b9
+Name: Metal Crate (f871a8b9)
 f871a8b9.CMDL
 
-Name: Metal Crate - 9670888b
+Name: Metal Crate (9670888b)
 9670888b.CMDL
 
 Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Central Dynamo
@@ -515,14 +515,14 @@ Name: 53ad25b2
 
 Models folder: C:/Users/%USERNAME%/Desktop/MP/CMDL/Phazon Mines/Elite Quarters
 
-Name: Platform - Elite Quarters
+Name: Platform (Elite Quarters)
 44d49502.CMDL
 
 Name: Platform active
 3971e58d.CMDL
 4e7369a6.ANCS
 
-Name: Cryosleep Tank - Omega Pirate
+Name: Cryosleep Tank (Omega Pirate)
 3c26f42b.CMDL
 
 Name: Omega Pirate
