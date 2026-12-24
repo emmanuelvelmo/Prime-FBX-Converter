@@ -26,7 +26,6 @@ def crear_header_bmp(ancho_val, alto_val):
     tamano_datos = ancho_val * alto_val * 3
     tamano_archivo = 54 + tamano_datos
     header_bmp = bytearray(54)
-
     header_bmp[0] = 0x42 # Firma 'B'
     header_bmp[1] = 0x4D # Firma 'M'
     struct.pack_into("<I", header_bmp, 2, tamano_archivo)
@@ -37,7 +36,6 @@ def crear_header_bmp(ancho_val, alto_val):
     struct.pack_into("<H", header_bmp, 26, 1)
     struct.pack_into("<H", header_bmp, 28, 24)
     struct.pack_into("<I", header_bmp, 34, tamano_datos)
-
     return header_bmp
 
 # Convierte un color RGB565 a tupla RGB de 8 bits
@@ -64,20 +62,16 @@ def color_5a3_a_rgb(color_5a3):
 def decodificar_bloque_cmpr(bloque_datos):
     color_0 = (bloque_datos[0] << 8) | bloque_datos[1]
     color_1 = (bloque_datos[2] << 8) | bloque_datos[3]
-
     rgb_0 = color_565_a_rgb(color_0)
     rgb_1 = color_565_a_rgb(color_1)
-
     if color_0 > color_1:
         colores_lista = [rgb_0, rgb_1, tuple((2 * rgb_0[i] + rgb_1[i]) // 3 for i in range(3)), tuple((rgb_0[i] + 2 * rgb_1[i]) // 3 for i in range(3))]
     else:
         colores_lista = [rgb_0, rgb_1, tuple((rgb_0[i] + rgb_1[i]) // 2 for i in range(3)), (0, 0, 0)]
-
     indices_lista = []
     for byte_val in bloque_datos[4:8]:
         for bit_pos in range(3, -1, -1):
             indices_lista.append((byte_val >> (bit_pos * 2)) & 0x3)
-
     return [colores_lista[idx] for idx in indices_lista]
 
 # Decodifica un archivo TXTR de Metroid Prime y lo guarda como BMP
@@ -86,13 +80,10 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
         header_val = archivo_txtr.read(12)
         if len(header_val) < 12:
             return False
-
         formato_tx, ancho_val, alto_val, mipmaps_val = struct.unpack(">IHHI", header_val)
         datos_val = archivo_txtr.read()
-
     if ancho_val == 0 or alto_val == 0:
         return False
-
     pixeles_matriz = [[[0, 0, 0] for _ in range(ancho_val)] for _ in range(alto_val)]
     pos_cursor = 0
 
@@ -113,6 +104,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                             for px in range(4):
                                 if by + py < alto_val and bx + px < ancho_val:
                                     pixeles_matriz[by + py][bx + px] = pixeles_bloque[(py * 4) + px]
+
     # Formato 0x8: RGBA5551 en bloques de 4x4
     elif formato_tx == 0x8:
         for by in range(0, alto_val, 4):
@@ -125,6 +117,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                         pos_cursor += 2
                         if by + py < alto_val and bx + px < ancho_val:
                             pixeles_matriz[by + py][bx + px] = color_5a3_a_rgb(val_pixel)
+
     # Formato 0x7: RGB565 en bloques de 4x4
     elif formato_tx == 0x7:
         for by in range(0, alto_val, 4):
@@ -137,6 +130,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                         pos_cursor += 2
                         if by + py < alto_val and bx + px < ancho_val:
                             pixeles_matriz[by + py][bx + px] = color_565_a_rgb(val_pixel)
+
     # Formato 0x9: RGB888 en bloques de 4x4 con planos separados
     elif formato_tx == 0x9:
         for by in range(0, alto_val, 4):
@@ -154,6 +148,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                     py = by + (i // 4)
                     if py < alto_val and px < ancho_val:
                         pixeles_matriz[py][px] = (rojo_val, verde_val, azul_val)
+
     # Formato 0x5: paleta de 8 bits en bloques de 4x8
     elif formato_tx == 0x5:
         if len(datos_val) < 8:
@@ -175,6 +170,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                         pos_cursor += 1
                         if by + py < alto_val and bx + px < ancho_val and idx_pal < len(paleta_lista):
                             pixeles_matriz[by + py][bx + px] = paleta_lista[idx_pal]
+
     # Formato 0x4: paleta de 4 bits en bloques de 8x8
     elif formato_tx == 0x4:
         if len(datos_val) < 8:
@@ -200,6 +196,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                             pixeles_matriz[by + py][bx + px] = paleta_lista[i0]
                         if by + py < alto_val and bx + px + 1 < ancho_val and i1 < len(paleta_lista):
                             pixeles_matriz[by + py][bx + px + 1] = paleta_lista[i1]
+
     # Formato 0x3: escala de grises de 16 bits en bloques de 4x4
     elif formato_tx == 0x3:
         for by in range(0, alto_val, 4):
@@ -212,6 +209,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                         pos_cursor += 2
                         if by + py < alto_val and bx + px < ancho_val:
                             pixeles_matriz[by + py][bx + px] = (gris_val, gris_val, gris_val)
+
     # Formato 0x2: escala de grises de 4 bits en bloques de 4x8
     elif formato_tx == 0x2:
         for by in range(0, alto_val, 4):
@@ -224,6 +222,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                         pos_cursor += 1
                         if by + py < alto_val and bx + px < ancho_val:
                             pixeles_matriz[by + py][bx + px] = (gris_val, gris_val, gris_val)
+
     # Formato 0x1: escala de grises de 8 bits en bloques de 4x8
     elif formato_tx == 0x1:
         for by in range(0, alto_val, 4):
@@ -236,6 +235,7 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
                         pos_cursor += 1
                         if by + py < alto_val and bx + px < ancho_val:
                             pixeles_matriz[by + py][bx + px] = (gris_val, gris_val, gris_val)
+
     # Formato 0x0: escala de grises de 4 bits en bloques de 8x8
     elif formato_tx == 0x0:
         for by in range(0, alto_val, 8):
@@ -263,7 +263,6 @@ def txtr_a_bmp(ruta_entrada, ruta_salida):
     return True
 
 # FUNCIONES DE DESCOMPRESIÓN LZO1X / ZLIB (MREA METROID PRIME 2 Y 3)
-
 # Descomprime un bloque LZO1X completo (implementación portada de lzo1x_decompress)
 def descomprimir_chunk_lzo1x(src):
     out = bytearray()
@@ -271,11 +270,9 @@ def descomprimir_chunk_lzo1x(src):
     n = len(src)
     if n == 0:
         return bytes(out)
-
     salir_a_match = False
     t = src[ip]
     ip += 1
-
     if t > 17:
         t -= 17
         out.extend(src[ip : ip + t])
@@ -302,9 +299,7 @@ def descomprimir_chunk_lzo1x(src):
                     salir_a_match = True
             else:
                 salir_a_match = True
-
     eof_alcanzado = False
-
     while ip < n and not eof_alcanzado:
         if not salir_a_match:
             if t == -1:
@@ -340,9 +335,7 @@ def descomprimir_chunk_lzo1x(src):
                     else:
                         t = -1
                         continue
-
         salir_a_match = False
-
         while True:
             if t >= 64:
                 m_pos = len(out) - 1 - ((t >> 2) & 7) - (src[ip] << 3)
@@ -377,11 +370,9 @@ def descomprimir_chunk_lzo1x(src):
                 m_pos = len(out) - 1 - (t >> 2) - (src[ip] << 2)
                 ip += 1
                 t = 0
-
             for _ in range(t + 2):
                 out.append(out[m_pos])
                 m_pos += 1
-
             t_rem = src[ip - 2] & 3
             if t_rem == 0:
                 t = -1
@@ -393,29 +384,7 @@ def descomprimir_chunk_lzo1x(src):
                 break
             t = src[ip]
             ip += 1
-
     return bytes(out)
-
-# Descomprime un bloque MP2 completo dividido en chunks de hasta 0x4000 bytes
-def descomprimir_bloque_mp2(flujo_bloque, tam_descomp_esperado):
-    salida = bytearray()
-    pos = 0
-    limite = len(flujo_bloque)
-    while len(salida) < tam_descomp_esperado and pos + 2 <= limite:
-        tam_chunk_raw = struct.unpack_from(">H", flujo_bloque, pos)[0]
-        pos += 2
-        es_raw = bool(tam_chunk_raw & 0x8000)
-        tam_chunk = tam_chunk_raw & 0x7FFF
-        if tam_chunk == 0 or pos + tam_chunk > limite:
-            break
-        datos_chunk = flujo_bloque[pos : pos + tam_chunk]
-        pos += tam_chunk
-        tam_objetivo = min(0x4000, tam_descomp_esperado - len(salida))
-        if es_raw or tam_chunk == tam_objetivo:
-            salida.extend(datos_chunk)
-        else:
-            salida.extend(descomprimir_chunk_lzo1x(datos_chunk))
-    return bytes(salida[:tam_descomp_esperado])
 
 # Descomprime un bloque MP2/MP3 completo dividido en chunks de hasta 0x4000 bytes (LZO1X o Zlib)
 def descomprimir_bloque_mp2(flujo_bloque, tam_descomp_esperado):
@@ -423,6 +392,7 @@ def descomprimir_bloque_mp2(flujo_bloque, tam_descomp_esperado):
     pos = 0
     limite = len(flujo_bloque)
     chunk_idx = 0
+
     # Procesar cada chunk del bloque comprimido
     while len(salida) < tam_descomp_esperado and pos + 2 <= limite:
         tam_chunk_raw = struct.unpack_from(">H", flujo_bloque, pos)[0]
@@ -455,7 +425,6 @@ def descomprimir_bloque_mp2(flujo_bloque, tam_descomp_esperado):
     return bytes(salida[:tam_descomp_esperado])
 
 # FUNCIONES AUXILIARES DE BÚSQUEDA RECURSIVA, GESTIÓN DE ESCENA Y RUTAS
-
 # Limpia comillas y expande variables de entorno en una ruta de Windows
 def resolver_ruta_windows(texto_ruta):
     ruta_limpia = texto_ruta.strip().strip('"')
@@ -534,6 +503,7 @@ def finalizar_y_reportar_escena():
         dir_salida_obj.mkdir(parents = True, exist_ok = True)
         ruta_obj = dir_salida_obj / f"{nombre_limpio}.obj"
         ruta_mtl = dir_salida_obj / f"{nombre_limpio}.mtl"
+
         # Escribir archivo MTL con definiciones de materiales
         with open(ruta_mtl, "w", encoding = "utf-8") as archivo_mtl:
             archivo_mtl.write(f"# Materials for {nombre_limpio}\n\n")
@@ -547,9 +517,11 @@ def finalizar_y_reportar_escena():
                 if ruta_tex_mtl:
                     archivo_mtl.write(f"map_Kd {ruta_tex_mtl}\n")
                 archivo_mtl.write("\n")
+
         max_v = len(escena_vertices)
         max_vt = len(escena_uvs)
         max_vn = len(escena_normales)
+
         # Escribir archivo OBJ con vértices, UVs, normales y caras
         with open(ruta_obj, "w", encoding = "utf-8") as archivo_obj:
             archivo_obj.write(f"# Exported scene: {nombre_limpio}\n")
@@ -607,7 +579,6 @@ def finalizar_y_reportar_escena():
             print(f"{nombre_escena_actual} -> FAILED", flush = True)
 
 # FUNCIONES DE DECODIFICACIÓN CMDL (PRIME 1, 2 Y 3)
-
 # Recorta el padding final de una sección para que su longitud sea múltiplo del tamaño de elemento
 def limpiar_padding_seccion(datos_seccion, tamano_elemento):
     if tamano_elemento <= 0:
@@ -734,6 +705,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
     fin_cabecera = 0x2C + (cant_secciones * 4)
     offset_actual = (fin_cabecera + 31) & ~31
     secciones_crudas = []
+
     # Extraer todas las secciones del archivo CMDL
     for tamano_sec in tamanos_secciones:
         secciones_crudas.append(datos_binarios[offset_actual : offset_actual + tamano_sec])
@@ -764,6 +736,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
     offset_vn = len(escena_normales)
     atributos_mat = []
     nombres_mat_local = {}
+
     # Parsear materiales según versión del CMDL
     if version_cmdl >= 5:
         cant_mat = struct.unpack_from(">I", sec_materiales, 0x00)[0]
@@ -804,6 +777,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
             nombres_mat_local[idx_mat] = nombre_mat_unico
             escena_materiales.append((nombre_mat_unico, ruta_tex_mtl))
             cursor_mat = offset_base_mat + offset_fin
+
     # Rotación Z-up -> Y-up estándar
     cant_vtx_local = len(sec_vertices) // 12
     verts_local = [(x, z, -y) for x, y, z in (struct.unpack_from(">fff", sec_vertices, i * 12) for i in range(cant_vtx_local))]
@@ -825,6 +799,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
     cant_uv_local = len(uvs_local)
     caras_por_mat = {}
     inicio_dl = 0x40 if version_cmdl >= 5 else (((0x2C if version_cmdl == 2 else 0x30) + 31) & ~31)
+
     # Decodificar cada superficie y extraer primitivas de triángulos
     for sec_sup in secciones_superficies:
         if len(sec_sup) < inicio_dl:
@@ -839,6 +814,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
             continue
         pos_dl = inicio_dl
         fin_dl = len(sec_sup)
+
         # Procesar cada primitiva GX dentro de la superficie
         while pos_dl < fin_dl:
             opcode_gx = sec_sup[pos_dl]
@@ -851,6 +827,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
             cant_verts = struct.unpack_from(">H", sec_sup, pos_dl)[0]
             pos_dl += 2
             verts_primitiva = []
+
             # Leer cada vértice de la primitiva con sus índices
             for _ in range(cant_verts):
                 if pos_dl + stride_val > fin_dl:
@@ -891,7 +868,6 @@ def anexar_cmdl_a_escena(ruta_cmdl):
     return True
 
 # FUNCIONES DE DECODIFICACIÓN MREA (PRIME 1, 2 Y 3)
-
 # Calcula el stride y offsets de un vértice MREA considerando lightmap y versión MP3
 def obtener_stride_y_offsets_mrea(atributos_vtx, usa_lightmap, es_mp3):
     offset_bytes = 0
@@ -1089,12 +1065,10 @@ def anexar_mrea_a_escena(ruta_mrea):
         for i in range(cant_norm):
             nx_val, ny_val, nz_val = struct.unpack_from(">fff", sec_norm, i * 12)
             escena_normales.append((nx_val, nz_val, -ny_val))
-
         cant_uv = len(sec_uv) // 8
         for i in range(cant_uv):
             u_val, v_val = struct.unpack_from(">ff", sec_uv, i * 8)
             escena_uvs.append((u_val, 1.0 - v_val))
-
         caras_por_mat = {}
 
         # Procesar cada submalla (superficie) de la malla actual
@@ -1169,7 +1143,6 @@ def anexar_mrea_a_escena(ruta_mrea):
     return True
 
 # FUNCIÓN PRINCIPAL DE PROCESAMIENTO DEL ARCHIVO TXT GUÍA
-
 # Procesa un archivo TXT guía que describe escenas, carpetas y archivos a convertir
 def procesar_archivo_txt(ruta_txt):
     global search_folder, models_folder, textures_folder_name, nombre_escena_actual
@@ -1180,6 +1153,7 @@ def procesar_archivo_txt(ruta_txt):
     reiniciar_escena()
     with open(ruta_txt, "r", encoding = "utf-8", errors = "replace") as archivo_txt:
         lineas_txt = archivo_txt.readlines()
+
     # Recorrer cada línea del archivo TXT guía
     for linea_raw in lineas_txt:
         linea_val = linea_raw.strip()
@@ -1244,7 +1218,6 @@ def procesar_archivo_txt(ruta_txt):
     return True
 
 # PUNTO DE PARTIDA
-
 # Bucle principal del programa
 while True:
     ruta_entrada = resolver_ruta_windows(input("Enter TXT file directory: "))
