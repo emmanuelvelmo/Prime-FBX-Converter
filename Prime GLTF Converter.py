@@ -650,7 +650,7 @@ def finalizar_y_reportar_escena():
             if nombre_mat in mapa_mat_gltf:
                 continue
 
-            pbr = {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": mat_info.get("metallic", 0.0), "roughnessFactor": mat_info.get("roughness", 0.85)}
+            pbr = {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": mat_info.get("metallic", 0.0), "roughnessFactor": mat_info.get("roughness", 1.0)}
 
             tex_dif = mat_info.get("tex_dif")
 
@@ -681,7 +681,7 @@ def finalizar_y_reportar_escena():
                 return mapa_mat_gltf[nombre_mat]
 
             idx_fallback = len(gltf["materials"])
-            gltf["materials"].append({"name": nombre_mat, "pbrMetallicRoughness": {"metallicFactor": 0.0, "roughnessFactor": 0.85}})
+            gltf["materials"].append({"name": nombre_mat, "pbrMetallicRoughness": {"metallicFactor": 0.0, "roughnessFactor": 1.0}})
             mapa_mat_gltf[nombre_mat] = idx_fallback
 
             return idx_fallback
@@ -753,6 +753,27 @@ def finalizar_y_reportar_escena():
                 if not indices_list or not pos_list:
                     continue
 
+                if not tiene_normales:
+                    pos_flat = []
+                    norm_flat = []
+                    uv_flat = []
+                    idx_flat = []
+
+                    for i in range(0, len(indices_list), 3):
+                        i0, i1, i2 = indices_list[i], indices_list[i + 1], indices_list[i + 2]
+                        p0, p1, p2 = np.array(pos_list[i0]), np.array(pos_list[i1]), np.array(pos_list[i2])
+                        n_vec = np.cross(p1 - p0, p2 - p0)
+                        n_len = np.linalg.norm(n_vec)
+                        n_unit = tuple((n_vec / n_len).tolist()) if n_len > 1e-8 else (0.0, 1.0, 0.0)
+                        base_idx = len(pos_flat)
+                        pos_flat.extend([pos_list[i0], pos_list[i1], pos_list[i2]])
+                        norm_flat.extend([n_unit, n_unit, n_unit])
+                        uv_flat.extend([uv_list[i0], uv_list[i1], uv_list[i2]])
+                        idx_flat.extend([base_idx, base_idx + 1, base_idx + 2])
+
+                    pos_list, norm_list, uv_list, indices_list = pos_flat, norm_flat, uv_flat, idx_flat
+                    tiene_normales = True
+
                 arr_pos = np.array(pos_list, dtype=np.float32)
                 min_pos = [float(x) for x in arr_pos.min(axis=0)]
                 max_pos = [float(x) for x in arr_pos.max(axis=0)]
@@ -782,14 +803,14 @@ def finalizar_y_reportar_escena():
                 node_idx = len(gltf["nodes"])
                 gltf["nodes"].append({"name": nombre_grupo, "mesh": mesh_idx})
                 gltf["scenes"][0]["nodes"].append(node_idx)
-
+        
         # Escribir archivos GLTF y BIN si se generó al menos un mesh
         if gltf["meshes"]:
             if not gltf["textures"]:
                 del gltf["textures"]
                 del gltf["images"]
                 del gltf["samplers"]
-
+            
             if not gltf["materials"]:
                 del gltf["materials"]
             
@@ -800,18 +821,17 @@ def finalizar_y_reportar_escena():
             
             with open(ruta_bin, "wb") as archivo_bin:
                 archivo_bin.write(bin_buffer)
-            
+                
             with open(ruta_gltf, "w", encoding="utf-8") as archivo_gltf:
                 json.dump(gltf, archivo_gltf, indent=2)
-            
+                
             guardado_ok = True
-    
+            
     if guardado_ok and not escena_archivos_fallidos:
         print(f"{nombre_escena_actual} -> processed", flush=True)
     else:
         if escena_archivos_fallidos:
             lista_fallos = ", ".join(escena_archivos_fallidos)
-            
             print(f"{nombre_escena_actual} -> FAILED ({lista_fallos})", flush=True)
         else:
             print(f"{nombre_escena_actual} -> FAILED", flush=True)
@@ -929,7 +949,7 @@ def parsear_material_mp3(mat_datos, offset_val, fin_mat):
             break
     
     tex_dif = id_tex_principal if id_tex_principal else id_tex_respaldo
-    props_extra = {"tex_dif": tex_dif, "tex_emissive": id_tex_emissive, "tex_occ": None, "metallic": 0.45 if tiene_reflejo else 0.0, "roughness": 0.35 if tiene_reflejo else 0.85, "alpha_mode": "BLEND" if (flags_mat & 0x00000030) else "OPAQUE", "double_sided": bool(flags_mat & 0x00000004)}
+    props_extra = {"tex_dif": tex_dif, "tex_emissive": id_tex_emissive, "tex_occ": None, "metallic": 0.0 if tiene_reflejo else 0.0, "roughness": 1.0 if tiene_reflejo else 1.0, "alpha_mode": "BLEND" if (flags_mat & 0x00000030) else "OPAQUE", "double_sided": bool(flags_mat & 0x00000004)}
     
     return atributos_vtx, props_extra
 
@@ -999,7 +1019,7 @@ def construir_props_material_mp12(flags_mat, usa_lm, indices_t, hex_tex_local, d
 
     tiene_reflejo = tiene_capa_extra and hex_emissive is None
 
-    return {"tex_dif": procesar_textura_escena(hex_dif, dir_salida_gltf) if hex_dif else None, "tex_emissive": procesar_textura_escena(hex_emissive, dir_salida_gltf) if hex_emissive else None, "tex_occ": None, "metallic": 0.40 if tiene_reflejo else 0.0, "roughness": 0.35 if tiene_reflejo else 0.85, "alpha_mode": alpha_mode, "double_sided": bool(flags_mat & 0x00000004)}
+    return {"tex_dif": procesar_textura_escena(hex_dif, dir_salida_gltf) if hex_dif else None, "tex_emissive": procesar_textura_escena(hex_emissive, dir_salida_gltf) if hex_emissive else None, "tex_occ": None, "metallic": 0.0 if tiene_reflejo else 0.0, "roughness": 1.0 if tiene_reflejo else 1.0, "alpha_mode": alpha_mode, "double_sided": bool(flags_mat & 0x00000004)}
 
 # Decodifica un archivo CMDL completo y anexa su geometría a la escena actual
 def anexar_cmdl_a_escena(ruta_cmdl):
