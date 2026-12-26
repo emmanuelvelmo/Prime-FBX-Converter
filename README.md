@@ -1,4 +1,4 @@
-# Prime FBX Converter
+# Prime 3D Converter
 <p align="left">
   <strong>-</strong>
   <br/>
