@@ -589,13 +589,13 @@ def procesar_textura_escena(nombre_hex, dir_salida_gltf):
 def finalizar_y_reportar_escena():
     if not nombre_escena_actual:
         return
-    
+
     guardado_ok = False
-    
+
     if models_folder is not None and textures_folder_name and escena_vertices and escena_grupos:
         nombre_limpio = sanitizar_nombre(nombre_escena_actual)
         dir_salida_gltf = models_folder / nombre_limpio
-        dir_salida_gltf.mkdir(parents = True, exist_ok = True)
+        dir_salida_gltf.mkdir(parents=True, exist_ok=True)
         nombre_bin = f"{nombre_limpio}.bin"
         ruta_gltf = dir_salida_gltf / f"{nombre_limpio}.gltf"
         ruta_bin = dir_salida_gltf / nombre_bin
@@ -603,80 +603,75 @@ def finalizar_y_reportar_escena():
         bin_buffer = bytearray()
 
         # Agrega un bufferView al glTF con alineación de 4 bytes
-        def agregar_buffer_view(datos_bytes, target = None):
+        def agregar_buffer_view(datos_bytes, target=None):
             while len(bin_buffer) % 4 != 0:
                 bin_buffer.append(0x00)
-            
+
             byte_offset = len(bin_buffer)
             bin_buffer.extend(datos_bytes)
             bv = {"buffer": 0, "byteOffset": byte_offset, "byteLength": len(datos_bytes)}
-            
+
             if target is not None:
                 bv["target"] = target
-            
+
             gltf["bufferViews"].append(bv)
-            
+
             return len(gltf["bufferViews"]) - 1
 
         # Agrega un accessor al glTF con metadatos opcionales de min/max
-        def agregar_accessor(bv_idx, component_type, count, acc_type, min_vals = None, max_vals = None):
+        def agregar_accessor(bv_idx, component_type, count, acc_type, min_vals=None, max_vals=None):
             acc = {"bufferView": bv_idx, "byteOffset": 0, "componentType": component_type, "count": count, "type": acc_type}
-            
+
             if min_vals is not None:
                 acc["min"] = min_vals
-            
+
             if max_vals is not None:
                 acc["max"] = max_vals
-            
+
             gltf["accessors"].append(acc)
-            
+
             return len(gltf["accessors"]) - 1
 
         # Construir tablas de texturas y materiales del glTF
         mapa_tex_gltf = {}
-        
+
         for clave_hex, uri_png in escena_texturas_uri.items():
             img_idx = len(gltf["images"])
             gltf["images"].append({"name": clave_hex, "uri": uri_png})
             tex_idx = len(gltf["textures"])
             gltf["textures"].append({"sampler": 0, "source": img_idx})
             mapa_tex_gltf[clave_hex] = tex_idx
-        
+
         mapa_mat_gltf = {}
-        
+
         for mat_info in escena_materiales:
             nombre_mat = mat_info["nombre"]
-            
+
             if nombre_mat in mapa_mat_gltf:
                 continue
-            
+
             pbr = {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": mat_info.get("metallic", 0.0), "roughnessFactor": mat_info.get("roughness", 0.85)}
-            
+
             tex_dif = mat_info.get("tex_dif")
-            
+
             if tex_dif and tex_dif in mapa_tex_gltf:
                 pbr["baseColorTexture"] = {"index": mapa_tex_gltf[tex_dif]}
-            
+
             mat_gltf = {"name": nombre_mat, "pbrMetallicRoughness": pbr, "doubleSided": mat_info.get("double_sided", False)}
             alpha_mode = mat_info.get("alpha_mode", "OPAQUE")
-            
+
             if alpha_mode != "OPAQUE":
                 mat_gltf["alphaMode"] = alpha_mode
-            
+
             if alpha_mode == "MASK":
                 mat_gltf["alphaCutoff"] = 0.5
-            
+
             tex_emissive = mat_info.get("tex_emissive")
-            
+
             if tex_emissive and tex_emissive in mapa_tex_gltf:
                 mat_gltf["emissiveTexture"] = {"index": mapa_tex_gltf[tex_emissive]}
                 mat_gltf["emissiveFactor"] = [1.0, 1.0, 1.0]
-            
-            tex_occ = mat_info.get("tex_occ")
-            
-            if tex_occ and tex_occ in mapa_tex_gltf:
-                mat_gltf["occlusionTexture"] = {"index": mapa_tex_gltf[tex_occ], "strength": 0.65}
-            
+
             mapa_mat_gltf[nombre_mat] = len(gltf["materials"])
             gltf["materials"].append(mat_gltf)
 
@@ -684,11 +679,11 @@ def finalizar_y_reportar_escena():
         def obtener_indice_material(nombre_mat):
             if nombre_mat in mapa_mat_gltf:
                 return mapa_mat_gltf[nombre_mat]
-            
+
             idx_fallback = len(gltf["materials"])
             gltf["materials"].append({"name": nombre_mat, "pbrMetallicRoughness": {"metallicFactor": 0.0, "roughnessFactor": 0.85}})
             mapa_mat_gltf[nombre_mat] = idx_fallback
-            
+
             return idx_fallback
 
         max_v = len(escena_vertices)
@@ -698,11 +693,11 @@ def finalizar_y_reportar_escena():
         # Construir meshes y nodos para cada grupo de la escena
         for nombre_grupo, caras_por_mat in escena_grupos:
             primitivas_gltf = []
-            
+
             for nombre_mat, lista_tris in caras_por_mat.items():
                 if not lista_tris:
                     continue
-                
+
                 mapa_vertices_unicos = {}
                 pos_list = []
                 norm_list = []
@@ -710,28 +705,28 @@ def finalizar_y_reportar_escena():
                 indices_list = []
                 tiene_normales = False
                 tiene_uvs = False
-                
+
                 for v1, v2, v3 in lista_tris:
                     if v1[0] == v2[0] or v2[0] == v3[0] or v1[0] == v3[0]:
                         continue
-                    
+
                     if not (1 <= v1[0] <= max_v and 1 <= v2[0] <= max_v and 1 <= v3[0] <= max_v):
                         continue
-                    
+
                     tri_indices = []
-                    
+
                     for v_i, t_i, n_i in (v1, v2, v3):
                         t_ok = t_i if (t_i is not None and 1 <= t_i <= max_vt) else None
                         n_ok = n_i if (n_i is not None and 1 <= n_i <= max_vn) else None
                         clave_vert = (v_i, t_ok, n_ok)
                         idx_unico = mapa_vertices_unicos.get(clave_vert)
-                        
+
                         if idx_unico is None:
                             idx_unico = len(pos_list)
                             mapa_vertices_unicos[clave_vert] = idx_unico
                             vx, vy, vz = escena_vertices[v_i - 1]
                             pos_list.append((vx if math.isfinite(vx) else 0.0, vy if math.isfinite(vy) else 0.0, vz if math.isfinite(vz) else 0.0))
-                            
+
                             if n_ok is not None:
                                 tiene_normales = True
                                 nx, ny, nz = escena_normales[n_ok - 1]
@@ -741,44 +736,44 @@ def finalizar_y_reportar_escena():
                                 norm_list.append((nx_ok, ny_ok, nz_ok))
                             else:
                                 norm_list.append((0.0, 1.0, 0.0))
-                            
+
                             if t_ok is not None:
                                 tiene_uvs = True
                                 u_val, v_val = escena_uvs[t_ok - 1]
                                 u_ok = u_val if math.isfinite(u_val) else 0.0
                                 v_ok = v_val if math.isfinite(v_val) else 0.0
-                                uv_list.append((u_ok, 1.0 - v_ok))
+                                uv_list.append((u_ok, v_ok))
                             else:
                                 uv_list.append((0.0, 0.0))
-                        
+
                         tri_indices.append(idx_unico)
-                    
+
                     indices_list.extend(tri_indices)
-                
+
                 if not indices_list or not pos_list:
                     continue
-                
-                arr_pos = np.array(pos_list, dtype = np.float32)
-                min_pos = [float(x) for x in arr_pos.min(axis = 0)]
-                max_pos = [float(x) for x in arr_pos.max(axis = 0)]
-                bv_pos = agregar_buffer_view(arr_pos.tobytes(), target = 34962)
+
+                arr_pos = np.array(pos_list, dtype=np.float32)
+                min_pos = [float(x) for x in arr_pos.min(axis=0)]
+                max_pos = [float(x) for x in arr_pos.max(axis=0)]
+                bv_pos = agregar_buffer_view(arr_pos.tobytes(), target=34962)
                 acc_pos = agregar_accessor(bv_pos, 5126, len(pos_list), "VEC3", min_pos, max_pos)
                 atributos_prim = {"POSITION": acc_pos}
-                
+
                 if tiene_normales:
-                    arr_norm = np.array(norm_list, dtype = np.float32)
-                    bv_norm = agregar_buffer_view(arr_norm.tobytes(), target = 34962)
+                    arr_norm = np.array(norm_list, dtype=np.float32)
+                    bv_norm = agregar_buffer_view(arr_norm.tobytes(), target=34962)
                     acc_norm = agregar_accessor(bv_norm, 5126, len(norm_list), "VEC3")
                     atributos_prim["NORMAL"] = acc_norm
-                
+
                 if tiene_uvs:
-                    arr_uv = np.array(uv_list, dtype = np.float32)
-                    bv_uv = agregar_buffer_view(arr_uv.tobytes(), target = 34962)
+                    arr_uv = np.array(uv_list, dtype=np.float32)
+                    bv_uv = agregar_buffer_view(arr_uv.tobytes(), target=34962)
                     acc_uv = agregar_accessor(bv_uv, 5126, len(uv_list), "VEC2")
                     atributos_prim["TEXCOORD_0"] = acc_uv
-                
-                arr_idx = np.array(indices_list, dtype = np.uint32)
-                bv_idx = agregar_buffer_view(arr_idx.tobytes(), target = 34963)
+
+                arr_idx = np.array(indices_list, dtype=np.uint32)
+                bv_idx = agregar_buffer_view(arr_idx.tobytes(), target=34963)
                 acc_idx = agregar_accessor(bv_idx, 5125, len(indices_list), "SCALAR")
                 primitivas_gltf.append({"attributes": atributos_prim, "indices": acc_idx, "material": obtener_indice_material(nombre_mat), "mode": 4})
             if primitivas_gltf:
@@ -794,7 +789,7 @@ def finalizar_y_reportar_escena():
                 del gltf["textures"]
                 del gltf["images"]
                 del gltf["samplers"]
-            
+
             if not gltf["materials"]:
                 del gltf["materials"]
             
@@ -806,19 +801,20 @@ def finalizar_y_reportar_escena():
             with open(ruta_bin, "wb") as archivo_bin:
                 archivo_bin.write(bin_buffer)
             
-            with open(ruta_gltf, "w", encoding = "utf-8") as archivo_gltf:
-                json.dump(gltf, archivo_gltf, indent = 2)
+            with open(ruta_gltf, "w", encoding="utf-8") as archivo_gltf:
+                json.dump(gltf, archivo_gltf, indent=2)
             
             guardado_ok = True
     
     if guardado_ok and not escena_archivos_fallidos:
-        print(f"{nombre_escena_actual} -> processed", flush = True)
+        print(f"{nombre_escena_actual} -> processed", flush=True)
     else:
         if escena_archivos_fallidos:
             lista_fallos = ", ".join(escena_archivos_fallidos)
-            print(f"{nombre_escena_actual} -> FAILED ({lista_fallos})", flush = True)
+            
+            print(f"{nombre_escena_actual} -> FAILED ({lista_fallos})", flush=True)
         else:
-            print(f"{nombre_escena_actual} -> FAILED", flush = True)
+            print(f"{nombre_escena_actual} -> FAILED", flush=True)
 
 # FUNCIONES DE DECODIFICACIÓN CMDL (PRIME 1, 2 Y 3)
 # Recorta el padding final de una sección para que su longitud sea múltiplo del tamaño de elemento
@@ -983,28 +979,27 @@ def obtener_stride_y_offsets_mp3(atributos_vtx):
 def construir_props_material_mp12(flags_mat, usa_lm, indices_t, hex_tex_local, dir_salida_gltf):
     idx_capa_dif = 1 if usa_lm else 0
     hex_dif = hex_tex_local.get(indices_t[idx_capa_dif]) if len(indices_t) > idx_capa_dif else None
-    
+
     if hex_dif is None and len(indices_t) > 0:
         hex_dif = hex_tex_local.get(indices_t[0])
-    
-    hex_occ = hex_tex_local.get(indices_t[0]) if (usa_lm and len(indices_t) > 0) else None
+
     hex_emissive = None
     idx_extra = 2 if usa_lm else 1
     tiene_capa_extra = len(indices_t) > idx_extra
-    
+
     if tiene_capa_extra and (flags_mat & 0x00000008):
         hex_emissive = hex_tex_local.get(indices_t[idx_extra])
-    
+
     if flags_mat & 0x00000020:
         alpha_mode = "MASK"
     elif flags_mat & 0x00000010:
         alpha_mode = "BLEND"
     else:
         alpha_mode = "OPAQUE"
-    
+
     tiene_reflejo = tiene_capa_extra and hex_emissive is None
-    
-    return {"tex_dif": procesar_textura_escena(hex_dif, dir_salida_gltf) if hex_dif else None, "tex_emissive": procesar_textura_escena(hex_emissive, dir_salida_gltf) if hex_emissive else None, "tex_occ": procesar_textura_escena(hex_occ, dir_salida_gltf) if hex_occ else None, "metallic": 0.40 if tiene_reflejo else 0.0, "roughness": 0.35 if tiene_reflejo else 0.85, "alpha_mode": alpha_mode, "double_sided": bool(flags_mat & 0x00000004)}
+
+    return {"tex_dif": procesar_textura_escena(hex_dif, dir_salida_gltf) if hex_dif else None, "tex_emissive": procesar_textura_escena(hex_emissive, dir_salida_gltf) if hex_emissive else None, "tex_occ": None, "metallic": 0.40 if tiene_reflejo else 0.0, "roughness": 0.35 if tiene_reflejo else 0.85, "alpha_mode": alpha_mode, "double_sided": bool(flags_mat & 0x00000004)}
 
 # Decodifica un archivo CMDL completo y anexa su geometría a la escena actual
 def anexar_cmdl_a_escena(ruta_cmdl):
@@ -1128,9 +1123,10 @@ def anexar_cmdl_a_escena(ruta_cmdl):
     cant_norm_local = len(norms_local)
     uvs_local = []
     
+    # UVs directas sin invertir (glTF usa origen superior izquierdo igual que GX)
     for i in range(len(sec_uv_float) // 8):
         u_val, v_val = struct.unpack_from(">ff", sec_uv_float, i * 8)
-        uvs_local.append((u_val, 1.0 - v_val))
+        uvs_local.append((u_val, v_val))
     
     escena_uvs.extend(uvs_local)
     cant_uv_local = len(uvs_local)
@@ -1184,6 +1180,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
                 if raw_v >= cant_vtx_local:
                     pos_dl = fin_dl
                     verts_primitiva = []
+                    
                     break
                 
                 v_idx = raw_v + 1 + offset_v
@@ -1191,6 +1188,7 @@ def anexar_cmdl_a_escena(ruta_cmdl):
                 
                 if offsets_attr["norm"] is not None and cant_norm_local > 0:
                     raw_n = struct.unpack_from(">H", sec_sup, pos_dl + offsets_attr["norm"])[0]
+                    
                     if raw_n < cant_norm_local:
                         n_idx = raw_n + 1 + offset_vn
                 
@@ -1288,7 +1286,7 @@ def parsear_material_mrea(mat_datos, offset_val, es_mp2):
     if es_mp2:
         usa_lightmap = bool(flags_mat & 0x00020000) and (cant_tex > 1)
     else:
-        usa_lightmap = bool(flags_mat & 0x6000)
+        usa_lightmap = bool(flags_mat & 0x6000) and (cant_tex > 1)
     
     return usa_lightmap, atributos_vtx, indices_tex, flags_mat
 
@@ -1296,18 +1294,18 @@ def parsear_material_mrea(mat_datos, offset_val, es_mp2):
 def anexar_mrea_a_escena(ruta_mrea):
     if not nombre_escena_actual or models_folder is None or not textures_folder_name:
         return False
-    
+
     with open(ruta_mrea, "rb") as archivo_mrea:
         datos_binarios = archivo_mrea.read()
-    
+
     if len(datos_binarios) < 0x60:
         return False
-    
+
     magic_num, version_mrea = struct.unpack_from(">II", datos_binarios, 0x00)
-    
+
     if magic_num != 0xDEADBEEF or version_mrea not in (15, 21, 25, 30):
         return False
-    
+
     es_mp1 = version_mrea == 15
     es_mp2 = version_mrea in (21, 25)
     es_mp3 = version_mrea >= 30
@@ -1318,23 +1316,23 @@ def anexar_mrea_a_escena(ruta_mrea):
     if version_mrea == 25:
         if len(datos_binarios) < 0x80:
             return False
-        
+
         cant_secciones = struct.unpack_from(">I", datos_binarios, 0x40)[0] + 1
         cant_bloques = struct.unpack_from(">I", datos_binarios, 0x70)[0]
         offset_tamanos = 0x80
         offset_bloques = offset_tamanos + (cant_secciones * 4)
         fin_cabecera = offset_bloques + (cant_bloques * 16)
-        
+
         if len(datos_binarios) < fin_cabecera:
             return False
-        
+
         tamanos_secciones = struct.unpack_from(f">{cant_secciones}I", datos_binarios, offset_tamanos)
         bloques_info = []
-        
+
         for b in range(cant_bloques):
             u0_buf, u1_descomp, u2_comp, u3_secs = struct.unpack_from(">IIII", datos_binarios, offset_bloques + b * 16)
             bloques_info.append((u0_buf, u1_descomp, u2_comp, u3_secs))
-        
+
         cursor_datos = (fin_cabecera + 31) & ~31
         buffer_descomprimido = bytearray()
 
@@ -1342,7 +1340,7 @@ def anexar_mrea_a_escena(ruta_mrea):
         for u0_buf, u1_descomp, u2_comp, _ in bloques_info:
             if u1_descomp == 0:
                 continue
-            
+
             if u2_comp == 0 or u2_comp == u1_descomp:
                 buffer_descomprimido.extend(datos_binarios[cursor_datos : cursor_datos + u1_descomp])
                 cursor_datos += (u1_descomp + 31) & ~31
@@ -1352,26 +1350,26 @@ def anexar_mrea_a_escena(ruta_mrea):
                 cursor_datos += (u2_comp + 31) & ~31
                 descomp = descomprimir_bloque_mp2(flujo_lzo, u1_descomp)
                 buffer_descomprimido.extend(descomp)
-        
+
         pos_sec = 0
-        
+
         for tamano_sec in tamanos_secciones:
             secciones_mrea.append(bytes(buffer_descomprimido[pos_sec : pos_sec + tamano_sec]))
             pos_sec += tamano_sec
     else:
         offset_tamanos = 0x60 if es_mp1 else (0x64 if version_mrea == 21 else 0x44)
-        
+
         if len(datos_binarios) < offset_tamanos + (cant_secciones * 4):
             return False
-        
+
         tamanos_secciones = struct.unpack_from(f">{cant_secciones}I", datos_binarios, offset_tamanos)
         fin_cabecera = offset_tamanos + (cant_secciones * 4)
         offset_actual = (fin_cabecera + 31) & ~31
-        
+
         for tamano_sec in tamanos_secciones:
             secciones_mrea.append(datos_binarios[offset_actual : offset_actual + tamano_sec])
             offset_actual += tamano_sec
-    
+
     if not secciones_mrea:
         return False
 
@@ -1386,11 +1384,11 @@ def anexar_mrea_a_escena(ruta_mrea):
     if es_mp3:
         cant_mat = struct.unpack_from(">I", sec_mat, 0x00)[0]
         cursor_mat = 4
-        
+
         for idx_mat in range(cant_mat):
             if cursor_mat + 4 > len(sec_mat):
                 break
-            
+
             tamano_mat = struct.unpack_from(">I", sec_mat, cursor_mat)[0]
             cursor_mat += 4
             fin_bloque_mat = cursor_mat + tamano_mat
@@ -1412,7 +1410,7 @@ def anexar_mrea_a_escena(ruta_mrea):
         offsets_fin_mat = struct.unpack_from(f">{cant_mat}I", sec_mat, pos_tabla_mat + 4)
         cursor_mat = pos_tabla_mat + 4 + (cant_mat * 4)
         offset_base_mat = cursor_mat
-        
+
         for idx_mat, offset_fin in enumerate(offsets_fin_mat):
             usa_lm, atrib_vtx, indices_t, flags_mat = parsear_material_mrea(sec_mat, cursor_mat, es_mp2)
             config_materiales.append((usa_lm, atrib_vtx))
@@ -1422,7 +1420,7 @@ def anexar_mrea_a_escena(ruta_mrea):
             props_mat["nombre"] = nombre_mat_unico
             escena_materiales.append(props_mat)
             cursor_mat = offset_base_mat + offset_fin
-    
+
     idx_seccion = 1
     inicio_dl = 0x40 if es_mp3 else 0x60
     paso_cabecera_malla = 6 if es_mp1 else 7
@@ -1431,15 +1429,15 @@ def anexar_mrea_a_escena(ruta_mrea):
     for idx_malla in range(cant_mallas):
         if idx_seccion + paso_cabecera_malla >= len(secciones_mrea):
             break
-        
+
         sec_vtx = secciones_mrea[idx_seccion + 1]
         sec_norm = secciones_mrea[idx_seccion + 2]
         sec_uv = secciones_mrea[idx_seccion + 4]
         sec_sub_offsets = secciones_mrea[idx_seccion + paso_cabecera_malla]
-        
+
         if len(sec_sub_offsets) < 4:
             break
-        
+
         cant_submallas = struct.unpack_from(">I", sec_sub_offsets, 0)[0]
         idx_primera_sub = idx_seccion + paso_cabecera_malla + 1
         offset_v = len(escena_vertices)
@@ -1448,48 +1446,49 @@ def anexar_mrea_a_escena(ruta_mrea):
 
         # Rotación Z-up de Metroid Prime -> Y-up estándar
         cant_vtx = len(sec_vtx) // 12
-        
+
         for i in range(cant_vtx):
             x_val, y_val, z_val = struct.unpack_from(">fff", sec_vtx, i * 12)
             escena_vertices.append((x_val, z_val, -y_val))
 
         # Normales: en MP1 se omiten y en MP2 son int16
         cant_norm = len(sec_norm) // 12 if (not es_mp1 and not es_mp2 and len(sec_norm) % 12 == 0 and len(sec_norm) > 0) else 0
-        
+
         for i in range(cant_norm):
             nx_val, ny_val, nz_val = struct.unpack_from(">fff", sec_norm, i * 12)
             escena_normales.append((nx_val, nz_val, -ny_val))
-        
+
+        # UVs directas sin invertir (glTF usa origen superior izquierdo igual que GX)
         cant_uv = len(sec_uv) // 8
-        
+
         for i in range(cant_uv):
             u_val, v_val = struct.unpack_from(">ff", sec_uv, i * 8)
-            escena_uvs.append((u_val, 1.0 - v_val))
-        
+            escena_uvs.append((u_val, v_val))
+
         caras_por_mat = {}
 
         # Procesar cada submalla (superficie) de la malla actual
         for idx_sub in range(cant_submallas):
             if idx_primera_sub + idx_sub >= len(secciones_mrea):
                 break
-            
+
             sec_sub = secciones_mrea[idx_primera_sub + idx_sub]
-            
+
             if len(sec_sub) < inicio_dl:
                 continue
-            
+
             idx_mat = struct.unpack_from(">I", sec_sub, 0x0C)[0]
             nombre_mat_unico = nombres_mat_local.get(idx_mat, f"Mat{id_archivo}{idx_mat}")
-            
+
             if nombre_mat_unico not in caras_por_mat:
                 caras_por_mat[nombre_mat_unico] = []
-            
+
             usa_lm, vtx_attr = config_materiales[idx_mat] if idx_mat < len(config_materiales) else (False, 0x000F)
             stride_val, offsets_attr = obtener_stride_y_offsets_mrea(vtx_attr, usa_lm, es_mp3)
-            
+
             if stride_val == 0 or offsets_attr["pos"] is None:
                 continue
-            
+
             pos_dl = inicio_dl
             fin_dl = len(sec_sub)
 
@@ -1497,15 +1496,15 @@ def anexar_mrea_a_escena(ruta_mrea):
             while pos_dl < fin_dl:
                 opcode_gx = sec_sub[pos_dl]
                 pos_dl += 1
-                
+
                 if opcode_gx == 0x00:
                     break
-                
+
                 tipo_primitiva = opcode_gx & 0xF8
-                
+
                 if pos_dl + 2 > fin_dl:
                     break
-                
+
                 cant_verts = struct.unpack_from(">H", sec_sub, pos_dl)[0]
                 pos_dl += 2
                 verts_primitiva = []
@@ -1514,21 +1513,20 @@ def anexar_mrea_a_escena(ruta_mrea):
                 for _ in range(cant_verts):
                     if pos_dl + stride_val > fin_dl:
                         break
-                    
+
                     raw_v = struct.unpack_from(">H", sec_sub, pos_dl + offsets_attr["pos"])[0]
-                    
+
                     if raw_v >= cant_vtx:
                         pos_dl = fin_dl
                         verts_primitiva = []
-                        
+
                         break
-                    
+
                     v_idx = raw_v + 1 + offset_v
                     n_idx = None
-                    
+
                     if offsets_attr["norm"] is not None and cant_norm > 0:
                         raw_n = struct.unpack_from(">H", sec_sub, pos_dl + offsets_attr["norm"])[0]
-                        
                         if raw_n < cant_norm:
                             n_idx = raw_n + 1 + offset_vn
                     
@@ -1562,7 +1560,7 @@ def anexar_mrea_a_escena(ruta_mrea):
         
         escena_grupos.append((f"MREA{id_archivo}_{idx_malla}", caras_por_mat))
         idx_seccion = idx_primera_sub + cant_submallas
-    
+        
     return True
 
 # FUNCIÓN PRINCIPAL DE PROCESAMIENTO DEL ARCHIVO TXT GUÍA
